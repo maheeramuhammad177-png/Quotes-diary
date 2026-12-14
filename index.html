@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hikmat – Digital Quote Library</title>
+<meta name="description" content="Hikmat is a digital library of historic quotes with a personalized onboarding form, filters, favourites and a daily quote.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,500;1,600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f0ff; --bg2:#efe7ff; --surface:#ffffff; --surface2:#fbf8ff;
+  --ink:#1b1633; --muted:#6c6690; --line:#e3dbfa;
+  --accent:#6d28d9; --accent2:#c026d3; --pink:#ec4899; --gold:#b7791f;
+  --grad:linear-gradient(135deg,#6d28d9 0%,#c026d3 55%,#ec4899 100%);
+  --shadow:0 18px 45px -22px rgba(109,40,217,.55);
+  --radius:22px;
+}
+[data-theme="dark"]{
+  --bg:#0f0b1e; --bg2:#151029; --surface:#1b1533; --surface2:#211a3d;
+  --ink:#f3efff; --muted:#a9a2d4; --line:#322a5a;
+  --accent:#a78bfa; --accent2:#e879f9; --pink:#f472b6; --gold:#fbbf24;
+  --shadow:0 18px 45px -22px rgba(0,0,0,.75);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:
+    radial-gradient(circle at 8% -5%, color-mix(in srgb,var(--accent) 16%,transparent), transparent 42%),
+    radial-gradient(circle at 95% 10%, color-mix(in srgb,var(--pink) 12%,transparent), transparent 38%),
+    var(--bg);
+  color:var(--ink);font-family:'Manrope',system-ui,sans-serif;line-height:1.55;
+  min-height:100vh;padding-bottom:env(safe-area-inset-bottom,0);
+}
+h1,h2,h3,blockquote,.logo{font-family:'Playfair Display','Manrope',serif;margin:0;line-height:1.15}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.wrap{max-width:1180px;margin:auto;padding:0 20px}
+
+/* ---------- onboarding overlay ---------- */
+.onboard{position:fixed;inset:0;z-index:100;display:none;overflow:auto;padding:24px 16px;
+  background:radial-gradient(circle at 20% 10%, color-mix(in srgb,var(--accent) 35%,transparent), transparent 55%),
+             radial-gradient(circle at 80% 90%, color-mix(in srgb,var(--pink) 30%,transparent), transparent 55%),
+             color-mix(in srgb,var(--bg) 85%,transparent);
+  backdrop-filter:blur(14px);
+}
+.onboard.on{display:block}
+.onboard-card{width:min(640px,100%);margin:max(18px,4vh) auto;background:var(--surface);border:1px solid var(--line);
+  border-radius:28px;padding:30px;box-shadow:var(--shadow)}
+.brand-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.logo{font-weight:800;font-size:1.7rem;letter-spacing:-.02em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo span{color:var(--pink);-webkit-text-fill-color:var(--pink)}
+.x{background:var(--surface2);border:1px solid var(--line);border-radius:50%;width:38px;height:38px;font-size:1.3rem;line-height:1}
+.onboard h1{font-size:clamp(1.6rem,4.5vw,2.2rem);font-weight:800;margin:6px 0 8px}
+.sub{color:var(--muted);margin:0 0 10px;font-size:.96rem}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0 12px}
+.field{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:.83rem;color:var(--muted)}
+.field.full{grid-column:1/-1}
+.field input,.field select{width:100%;background:var(--surface2);border:1px solid var(--line);border-radius:14px;
+  padding:12px 14px;font-weight:600;color:var(--ink);font-size:.95rem}
+.field input:focus,.field select:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+.error{color:#e11d48;font-size:.85rem;font-weight:700;min-height:1.2em;margin:0 0 8px}
+.primary{width:100%;border:0;border-radius:16px;padding:15px;font-weight:800;font-size:1rem;color:#fff;
+  background:var(--grad);box-shadow:var(--shadow);transition:transform .15s}
+.primary:hover{transform:translateY(-2px)}
+.fine{text-align:center;color:var(--muted);font-size:.78rem;margin:12px 0 0}
+@media (max-width:560px){.fields{grid-template-columns:1fr}.onboard-card{padding:22px}}
+
+/* ---------- topbar ---------- */
+.topbar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--surface) 86%,transparent);
+  backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0)}
+.topbar .wrap{display:flex;align-items:center;gap:12px;padding:12px 20px}
+.top-actions{display:flex;align-items:center;gap:10px;margin-left:auto}
+.iconbtn{background:var(--surface);border:1px solid var(--line);border-radius:12px;width:44px;height:44px;font-size:1.15rem;display:grid;place-items:center}
+.iconbtn:hover{border-color:var(--accent)}
+.profile-chip{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);
+  border-radius:99px;padding:6px 14px 6px 6px;text-align:left}
+.profile-chip:hover{border-color:var(--accent);box-shadow:var(--shadow)}
+.avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:var(--grad)}
+.pc-text{display:flex;flex-direction:column;line-height:1.15}
+.pc-text strong{font-size:.9rem}
+.pc-text small{font-size:.72rem;color:var(--muted);font-weight:600}
+@media (max-width:520px){.pc-text{display:none}.profile-chip{padding:5px}}
+
+/* ---------- hero ---------- */
+.hero{display:grid;grid-template-columns:1.25fr .85fr;gap:18px;margin-top:24px}
+@media (max-width:860px){.hero{grid-template-columns:1fr}}
+.hero-main,.qotd{background:var(--surface);border:1px solid var(--line);border-radius:28px;padding:26px;position:relative;overflow:hidden}
+.hero-main::after{content:"";position:absolute;right:-70px;top:-70px;width:240px;height:240px;border-radius:50%;
+  background:radial-gradient(circle,color-mix(in srgb,var(--accent) 22%,transparent),transparent 70%);pointer-events:none}
+.eyebrow{display:inline-block;font-size:.72rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);padding:6px 12px;border-radius:99px}
+.hero-main h1{font-size:clamp(1.8rem,4.6vw,2.8rem);font-weight:800;margin:14px 0 10px}
+.hero-main p{color:var(--muted);margin:0 0 16px;max-width:56ch}
+.hero-tags{display:flex;flex-wrap:wrap;gap:8px}
+.tag{background:var(--surface2);border:1px solid var(--line);border-radius:99px;padding:7px 13px;font-size:.8rem;font-weight:700}
+.tag b{color:var(--accent)}
+.qotd{background:var(--grad);color:#fff;border:0;display:flex;flex-direction:column;justify-content:space-between}
+.qotd-head{display:flex;justify-content:space-between;align-items:center;font-size:.75rem;font-weight:800;
+  letter-spacing:.1em;text-transform:uppercase;opacity:.9}
+.qotd blockquote{font-family:'Playfair Display',serif;font-style:italic;font-size:clamp(1.05rem,2.4vw,1.3rem);
+  line-height:1.45;margin:16px 0;flex:1}
+.qotd-author{font-size:.85rem;font-weight:700;opacity:.95}
+.qotd-author span{display:block;font-weight:500;font-size:.75rem;opacity:.8}
+
+/* ---------- sections ---------- */
+section{margin-top:34px}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.sec-head h2{font-size:clamp(1.35rem,3.2vw,1.75rem);font-weight:800}
+.sec-head p{margin:4px 0 0;color:var(--muted);font-size:.9rem}
+.fav-toggle{background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:10px 18px;font-weight:800;font-size:.85rem}
+.fav-toggle[aria-pressed="true"]{background:var(--grad);color:#fff;border-color:transparent;box-shadow:var(--shadow)}
+
+/* filters */
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.filters input{flex:1;min-width:220px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.filters select{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 16px;min-width:170px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 18px;scrollbar-width:thin}
+.chip{white-space:nowrap;background:var(--surface);border:1px solid var(--line);border-radius:99px;
+  padding:9px 18px;font-weight:700;font-size:.85rem}
+.chip[aria-pressed="true"]{background:var(--grad);color:#fff;border-color:transparent;box-shadow:var(--shadow)}
+
+/* quote grid */
+.qgrid{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.qcard{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:20px;display:flex;
+  flex-direction:column;gap:12px;transition:transform .2s,box-shadow .2s}
+.qcard:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.qtop{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cat{font-size:.68rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);
+  background:color-mix(in srgb,var(--accent) 12%,transparent);padding:5px 10px;border-radius:99px}
+.fav{background:none;border:0;font-size:1.25rem;color:#b9b2d9;line-height:1;padding:2px}
+.fav[aria-pressed="true"]{color:var(--pink)}
+.qcard blockquote{margin:0;font-family:'Playfair Display',serif;font-size:1.07rem;line-height:1.5}
+.note{font-size:.83rem;color:var(--muted);font-style:italic;margin:0;border-left:2px solid var(--line);padding-left:10px}
+.qfoot{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding-top:6px}
+.author{font-weight:800;font-size:.9rem}
+.author span{display:block;font-weight:600;font-size:.74rem;color:var(--muted)}
+.copy{background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:8px 13px;font-size:.78rem;font-weight:800}
+.copy:hover{background:var(--grad);color:#fff;border-color:transparent}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:44px 10px;font-weight:600}
+
+/* toast + footer */
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0));transform:translateX(-50%);
+  background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:12px;z-index:200;font-weight:800;
+  opacity:0;pointer-events:none;transition:opacity .2s;font-size:.9rem}
+.toast.on{opacity:1}
+footer{text-align:center;color:var(--muted);font-size:.82rem;padding:40px 20px 44px}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<!-- ============ ONBOARDING FORM ============ -->
+<div class="onboard on" id="onboard" role="dialog" aria-modal="true" aria-labelledby="onboardTitle">
+  <form class="onboard-card" id="profileForm" novalidate>
+    <div class="brand-row">
+      <span class="logo">Hikmat<span>.</span></span>
+      <button type="button" class="x" id="closeOnboard" aria-label="Close form" hidden>×</button>
+    </div>
+    <h1 id="onboardTitle">Apni Digital Library Banayein</h1>
+    <p class="sub">Thori si maloomat dein — hum aapke liye historic quotes ka behtareen selection tayyar karenge.</p>
+
+    <div class="fields">
+      <label class="field">
+        <span>Naam / Name</span>
+        <input id="fName" name="name" type="text" placeholder="e.g. Ayesha Khan" autocomplete="name" required>
+      </label>
+      <label class="field">
+        <span>Umar / Age</span>
+        <input id="fAge" name="age" type="number" min="10" max="100" placeholder="e.g. 21" required>
+      </label>
+      <label class="field">
+        <span>Kaam / Work</span>
+        <select id="fWork" name="work" required></select>
+      </label>
+      <label class="field">
+        <span>Dilchaspi / Interest</span>
+        <select id="fInterest" name="interest" required></select>
+      </label>
+      <label class="field full">
+        <span>Aapka Maqsad / Focus</span>
+        <select id="fFocus" name="focus" required></select>
+      </label>
+    </div>
+
+    <p class="error" id="formError" role="alert"></p>
+    <button class="primary" type="submit">Meri Library Kholein →</button>
+    <p class="fine">Aapki maloomat sirf isi device par save hoti hai.</p>
+  </form>
+</div>
+
+<!-- ============ TOPBAR ============ -->
+<header class="topbar">
+  <div class="wrap">
+    <span class="logo">Hikmat<span>.</span></span>
+    <div class="top-actions">
+      <button class="iconbtn" id="themeBtn" aria-label="Toggle dark mode">🌙</button>
+      <button class="profile-chip" id="profileBtn" hidden aria-label="Edit profile">
+        <span class="avatar" id="avatar">A</span>
+        <span class="pc-text">
+          <strong id="pcName">Ayesha</strong>
+          <small id="pcMeta">21 · Student</small>
+        </span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ============ MAIN ============ -->
+<main class="wrap">
+
+  <section class="hero" aria-label="Welcome">
+    <div class="hero-main">
+      <span class="eyebrow">Digital Quote Library</span>
+      <h1 id="greeting">Assalam-o-Alaikum!</h1>
+      <p id="greetingSub">Historic wisdom, chosen for your journey.</p>
+      <div class="hero-tags" id="heroTags"></div>
+    </div>
+
+    <aside class="qotd" aria-label="Quote of the day">
+      <div class="qotd-head"><span>Quote of the Day</span><span id="qotdDate"></span></div>
+      <blockquote id="qotdText">“…”</blockquote>
+      <div class="qotd-author" id="qotdAuthor"></div>
+    </aside>
+  </section>
+
+  <section id="recSec" aria-label="Recommended quotes">
+    <div class="sec-head">
+      <div>
+        <h2>Recommended for you</h2>
+        <p id="recSub"></p>
+      </div>
+    </div>
+    <div class="qgrid" id="recGrid"></div>
+  </section>
+
+  <section aria-label="Explore library">
+    <div class="sec-head">
+      <div>
+        <h2>Explore the Library</h2>
+        <p>Search, filter and save your favourite quotes.</p>
+      </div>
+      <button class="fav-toggle" id="favToggle" aria-pressed="false">♥ Saved (<span id="favCount">0</span>)</button>
+    </div>
+
+    <div class="filters">
+      <input id="search" type="search" placeholder="Search quote, author or keyword…" aria-label="Search quotes">
+      <select id="authorSel" aria-label="Filter by author"></select>
+    </div>
+
+    <div class="chips" id="chips"></div>
+    <div class="qgrid" id="grid"></div>
+  </section>
+
+</main>
+
+<footer>Hikmat – a demo digital quote library. Quotes belong to their respective authors.</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ============================================================
+   DATA
+   ============================================================ */
+const QUOTES = [
+  {id:1, text:"With faith, discipline and selfless devotion to duty, there is nothing worthwhile that you cannot achieve.", author:"Muhammad Ali Jinnah", title:"Founder of Pakistan", year:"1876–1948", category:"Leadership", tags:["student","govt","young","adult","career","leadership"]},
+  {id:2, text:"Think a hundred times before you take a decision, but once that decision is taken, stand by it as one man.", author:"Muhammad Ali Jinnah", title:"Founder of Pakistan", year:"1876–1948", category:"Leadership", tags:["student","business","young","adult","career","leadership"]},
+  {id:3, text:"Nations are born in the hearts of poets, they prosper and die in the hands of politicians.", author:"Allama Iqbal", title:"Poet & Philosopher", year:"1877–1938", category:"Wisdom", tags:["student","teacher","artist","young","adult","study","life"]},
+  {id:4, text:"Khudi ko kar buland itna ke har taqdeer se pehle, Khuda bande se khud poochhe, bata teri raza kya hai.", note:"Elevate yourself so high that before every decree, God Himself asks: “What is your wish?”", author:"Allama Iqbal", title:"Poet & Philosopher", year:"1877–1938", category:"Self-Belief", tags:["student","young","teen","adult","study","career","life"]},
+  {id:5, text:"Imagination is more important than knowledge. Knowledge is limited. Imagination encircles the world.", author:"Albert Einstein", title:"Theoretical Physicist", year:"1879–1955", category:"Creativity", tags:["student","teacher","engineer","doctor","artist","teen","young","study","career"]},
+  {id:6, text:"Life is like riding a bicycle. To keep your balance, you must keep moving.", author:"Albert Einstein", title:"Theoretical Physicist", year:"1879–1955", category:"Wisdom", tags:["young","adult","senior","life","career"]},
+  {id:7, text:"Impossible is a word to be found only in the dictionary of fools.", author:"Napoleon Bonaparte", title:"Emperor of France", year:"1769–1821", category:"Courage", tags:["young","adult","career","leadership","business"]},
+  {id:8, text:"A leader is a dealer in hope.", author:"Napoleon Bonaparte", title:"Emperor of France", year:"1769–1821", category:"Leadership", tags:["adult","senior","leadership","business","govt"]},
+  {id:9, text:"Whatever you are, be a good one.", author:"Abraham Lincoln", title:"16th U.S. President", year:"1809–1865", category:"Success", tags:["teen","young","adult","student","career","life"]},
+  {id:10, text:"Nearly all men can stand adversity, but if you want to test a man's character, give him power.", author:"Abraham Lincoln", title:"16th U.S. President", year:"1809–1865", category:"Leadership", tags:["adult","senior","leadership","govt"]},
+  {id:11, text:"Be the change that you wish to see in the world.", author:"Mahatma Gandhi", title:"Leader of Indian Independence", year:"1869–1948", category:"Leadership", tags:["teen","young","student","life","leadership"]},
+  {id:12, text:"The weak can never forgive. Forgiveness is the attribute of the strong.", author:"Mahatma Gandhi", title:"Leader of Indian Independence", year:"1869–1948", category:"Courage", tags:["young","adult","life"]},
+  {id:13, text:"Knowing yourself is the beginning of all wisdom.", author:"Aristotle", title:"Greek Philosopher", year:"384–322 BC", category:"Wisdom", tags:["student","teacher","teen","young","study","life"]},
+  {id:14, text:"We are what we repeatedly do. Excellence, then, is not an act, but a habit.", author:"Aristotle", title:"Greek Philosopher", year:"384–322 BC", category:"Success", tags:["student","young","adult","study","career"]},
+  {id:15, text:"It does not matter how slowly you go as long as you do not stop.", author:"Confucius", title:"Chinese Philosopher", year:"551–479 BC", category:"Success", tags:["teen","young","student","study","career"]},
+  {id:16, text:"Our greatest glory is not in never falling, but in rising every time we fall.", author:"Confucius", title:"Chinese Philosopher", year:"551–479 BC", category:"Courage", tags:["teen","young","adult","life"]},
+  {id:17, text:"The unexamined life is not worth living.", author:"Socrates", title:"Greek Philosopher", year:"470–399 BC", category:"Wisdom", tags:["student","teacher","adult","study","life"]},
+  {id:18, text:"Learning never exhausts the mind.", author:"Leonardo da Vinci", title:"Renaissance Polymath", year:"1452–1519", category:"Knowledge", tags:["student","teacher","teen","young","study"]},
+  {id:19, text:"Simplicity is the ultimate sophistication.", author:"Leonardo da Vinci", title:"Renaissance Polymath", year:"1452–1519", category:"Creativity", tags:["artist","student","young","career","life"]},
+  {id:20, text:"It always seems impossible until it's done.", author:"Nelson Mandela", title:"Anti-Apartheid Leader", year:"1918–2013", category:"Courage", tags:["teen","young","adult","student","career","life"]},
+  {id:21, text:"Education is the most powerful weapon which you can use to change the world.", author:"Nelson Mandela", title:"Anti-Apartheid Leader", year:"1918–2013", category:"Knowledge", tags:["student","teacher","young","adult","study","leadership"]},
+  {id:22, text:"The future belongs to those who believe in the beauty of their dreams.", author:"Eleanor Roosevelt", title:"U.S. Diplomat & Activist", year:"1884–1962", category:"Self-Belief", tags:["teen","young","student","artist","life"]},
+  {id:23, text:"No one can make you feel inferior without your
